@@ -198,6 +198,29 @@
       overflow-y: auto;
       position: relative;
     }
+    .btn-panduan-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 11.5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-panduan-top:hover {
+      background: rgba(59, 130, 246, 0.28);
+      color: #ffffff;
+    }
     .portal-header h1 {
       color: #ffffff;
       font-size: 24px;
@@ -751,6 +774,7 @@
 
   <!-- HOME VIEW -->
   <div id="homeView">
+    <a href="panduan.html" class="btn-panduan-top" title="Buka Panduan Portal (PDF)">📘 Panduan</a>
     <div style="position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;" id="topAuthArea"></div>
 
     <div class="portal-header">
