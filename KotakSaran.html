@@ -312,16 +312,16 @@
     }
     .btn-submit:hover { opacity: 0.9; }
 
-    /* Filter & Search Area di List View (selaras dengan Web Kerja) */
-    .filter-controls {
+    /* Filter & Sort Toolbar di List View (selaras dengan Web Kerja) */
+    .filter-toolbar {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 4px;
       background: #161b26;
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 9px 10px;
+      margin-bottom: 4px;
       flex-shrink: 0;
     }
     .search-box {
@@ -354,11 +354,12 @@
     .filter-select {
       width: 100%;
       padding: 7px 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       border: 1px solid var(--border-color);
-      border-radius: 7px;
+      border-radius: 6px;
       background: var(--card-bg);
       color: var(--text-main);
+      font-weight: 500;
       outline: none;
     }
     .filter-select:focus { border-color: var(--accent-purple); }
@@ -454,9 +455,9 @@
       border: 1px solid rgba(245, 158, 11, 0.3);
     }
     .status-waiting-admin {
-      background-color: rgba(249, 115, 22, 0.18);
+      background-color: rgba(249, 115, 22, 0.16);
       color: #fb923c;
-      border: 1px solid rgba(249, 115, 22, 0.42);
+      border: 1px solid rgba(249, 115, 22, 0.38);
     }
     .status-progress {
       background-color: rgba(6, 182, 212, 0.15);
@@ -743,8 +744,8 @@
     </div>
 
     <div class="content-card" id="listView" style="display: none; gap: 8px;">
-      <div class="filter-controls">
-        <input type="text" id="searchKsInput" class="search-box" placeholder="🔍 Cari lokasi, solusi, pelapor, atau ID..." oninput="filterAndRenderKs()">
+      <div class="filter-toolbar">
+        <input type="text" id="searchKsInput" class="search-box" placeholder="🔍 Cari lokasi, solusi, pelapor, PIC, atau ID..." oninput="filterAndRenderKs()">
         <div class="filter-grid">
           <label>
             PIC Pelapor:
@@ -763,37 +764,37 @@
             <select id="filterStatusKs" class="filter-select" onchange="filterAndRenderKs()">
               <option value="ALL">Semua Status</option>
               <option value="WAITING_SH">Menunggu Approval SectionHead</option>
-              <option value="APPROVED_SH">Disetujui SH - On Proggres oleh PIC</option>
-              <option value="PROGRESS">Sedang Diproses PIC</option>
-              <option value="CLOSED">Selesai</option>
-              <option value="REJECTED">Ditolak</option>
+              <option value="ON_PROGRESS_PIC">Disetujui SH - On Proggres oleh PIC</option>
+              <option value="Sedang Diproses PIC">Sedang Diproses PIC</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Ditolak">Ditolak</option>
             </select>
           </label>
           <label>
-            Jenis Waste & Urutan:
+            Jenis Waste:
             <select id="filterWasteSelect" class="filter-select" onchange="filterAndRenderKs()">
               <option value="">Semua Jenis Waste</option>
-              <option value="Defect / Cacat Produk">Defect</option>
-              <option value="Waiting / Menunggu">Waiting</option>
-              <option value="Overproduction / Produksi Berlebih">Overproduction</option>
-              <option value="Motion / Gerakan Tidak Efisien">Motion</option>
-              <option value="Transportation / Transportasi Berlebih">Transportation</option>
-              <option value="Inventory / Stok Berlebih">Inventory</option>
-              <option value="Overprocessing / Proses Berlebih">Overprocessing</option>
-              <option value="Unused Talent / Potensi Belum Tergali">Unused Talent</option>
-              <option value="Inovasi / Ide Improvement">Inovasi / Improvement</option>
+              <option value="Defect / Cacat Produk">Defect / Cacat Produk</option>
+              <option value="Waiting / Menunggu">Waiting / Menunggu</option>
+              <option value="Overproduction / Produksi Berlebih">Overproduction / Produksi Berlebih</option>
+              <option value="Motion / Gerakan Tidak Efisien">Motion / Gerakan Tidak Efisien</option>
+              <option value="Transportation / Transportasi Berlebih">Transportation / Transportasi Berlebih</option>
+              <option value="Inventory / Stok Berlebih">Inventory / Stok Berlebih</option>
+              <option value="Overprocessing / Proses Berlebih">Overprocessing / Proses Berlebih</option>
+              <option value="Unused Talent / Potensi Belum Tergali">Unused Talent / Potensi Belum Tergali</option>
+              <option value="Inovasi / Ide Improvement">Inovasi / Ide Improvement</option>
             </select>
           </label>
         </div>
         <div class="filter-meta-row">
-          <span id="ksFilterCount">Menampilkan 0 data</span>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <select id="sortOrderKs" class="filter-select" style="padding: 3px 7px; font-size: 11px;" onchange="filterAndRenderKs()">
-              <option value="NEWEST">Urutkan: Terbaru</option>
-              <option value="OLDEST">Urutkan: Terlama</option>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="ksFilterCount">Menampilkan 0 data</span>
+            <select id="sortKsOrder" class="filter-select" style="padding:3px 7px; font-size:10.5px; width:auto;" onchange="filterAndRenderKs()">
+              <option value="NEWEST">Urutan: Terbaru</option>
+              <option value="OLDEST">Urutan: Terlama</option>
             </select>
-            <button type="button" class="btn-reset-filter" onclick="resetKsFilters()">Reset Filter</button>
           </div>
+          <button type="button" class="btn-reset-filter" onclick="resetKsFilters()">Reset Filter</button>
         </div>
       </div>
 
@@ -919,6 +920,18 @@
 
 <script>
   const API_URL = CONFIG.API_URL;
+
+  const CANONICAL_WASTE_OPTIONS = [
+    "Defect / Cacat Produk",
+    "Waiting / Menunggu",
+    "Overproduction / Produksi Berlebih",
+    "Motion / Gerakan Tidak Efisien",
+    "Transportation / Transportasi Berlebih",
+    "Inventory / Stok Berlebih",
+    "Overprocessing / Proses Berlebih",
+    "Unused Talent / Potensi Belum Tergali",
+    "Inovasi / Ide Improvement"
+  ];
 
   let isListView = false;
   let currentUserNama = "";
@@ -1084,7 +1097,28 @@
     }
   }
 
-  function formatKsPicLabel(picVal) {
+  function normalizeWasteValue(val) {
+    const raw = String(val || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    const lower = raw.toLowerCase();
+
+    const exact = CANONICAL_WASTE_OPTIONS.find(opt => opt.toLowerCase() === lower);
+    if (exact) return exact;
+
+    if (lower.includes("defect") || lower.includes("cacat")) return "Defect / Cacat Produk";
+    if (lower.includes("waiting") || lower.includes("menunggu")) return "Waiting / Menunggu";
+    if (lower.includes("overproduction") || lower.includes("produksi berlebih")) return "Overproduction / Produksi Berlebih";
+    if (lower.includes("motion") || lower.includes("gerakan")) return "Motion / Gerakan Tidak Efisien";
+    if (lower.includes("transportation") || lower.includes("transportasi")) return "Transportation / Transportasi Berlebih";
+    if (lower.includes("inventory") || lower.includes("stok")) return "Inventory / Stok Berlebih";
+    if (lower.includes("overprocessing") || lower.includes("extra-processing") || lower.includes("proses berlebih")) return "Overprocessing / Proses Berlebih";
+    if (lower.includes("unused talent") || lower.includes("potensi")) return "Unused Talent / Potensi Belum Tergali";
+    if (lower.includes("inovasi") || lower.includes("improvement")) return "Inovasi / Ide Improvement";
+
+    return raw;
+  }
+
+  function formatPicPelaksanaLabel(picVal) {
     if (!picVal) return "";
     let cleanPic = String(picVal).trim();
     if (cleanPic.includes("[")) {
@@ -1093,32 +1127,46 @@
     return cleanPic;
   }
 
-  function getKsStatusCategory(item) {
-    const st = (item.statusPengajuan || "").trim();
-    if (st === "Selesai") return "CLOSED";
-    if (st === "Sedang Diproses PIC") return "PROGRESS";
-    if (st === "Ditolak") return "REJECTED";
-    if (item.isAllApproved || st.includes("Disetujui")) return "APPROVED_SH";
-    return "WAITING_SH";
+  function classifyKsStatus(item) {
+    const st = String(item.statusPengajuan || "").trim();
+    if (st === "Selesai") {
+      return { key: "Selesai", cls: "status-closed", text: "✅ Selesai" };
+    }
+    if (st === "Sedang Diproses PIC") {
+      return { key: "Sedang Diproses PIC", cls: "status-progress", text: "🔄 Sedang Diproses PIC" };
+    }
+    if (st === "Ditolak") {
+      return { key: "Ditolak", cls: "status-rejected", text: "❌ Ditolak" };
+    }
+    if (item.isAllApproved || st.includes("Disetujui")) {
+      return { key: "ON_PROGRESS_PIC", cls: "status-waiting-admin", text: "🟠 Disetujui SH - On Proggres oleh PIC" };
+    }
+    return { key: "WAITING_SH", cls: "status-waiting-sh", text: "🟡 Menunggu Approval SectionHead" };
   }
 
   function populateKsFilterOptions(list) {
     const pelaporSelect = document.getElementById("filterPelaporKs");
     const picSelect = document.getElementById("filterPicPelaksanaKs");
-    if (!pelaporSelect || !picSelect) return;
+    const wasteSelect = document.getElementById("filterWasteSelect");
+    if (!pelaporSelect || !picSelect || !wasteSelect) return;
 
     const prevPelapor = pelaporSelect.value || "ALL";
     const prevPic = picSelect.value || "ALL";
+    const prevWaste = wasteSelect.value || "";
 
     const pelaporSet = new Set();
     const picSet = new Set();
+    const wasteSet = new Set(CANONICAL_WASTE_OPTIONS);
 
     list.forEach(item => {
-      const pelapor = (item.namaPelapor || "").trim();
+      const pelapor = String(item.namaPelapor || "").trim();
       if (pelapor) pelaporSet.add(pelapor);
 
-      const pic = formatKsPicLabel(item.tujukanPic);
+      const pic = formatPicPelaksanaLabel(item.tujukanPic);
       if (pic) picSet.add(pic);
+
+      const waste = normalizeWasteValue(item.jenisWaste);
+      if (waste) wasteSet.add(waste);
     });
 
     const sortedPelapor = Array.from(pelaporSet).sort((a, b) => a.localeCompare(b, "id"));
@@ -1141,6 +1189,21 @@
       picSelect.appendChild(opt);
     });
     picSelect.value = sortedPic.includes(prevPic) ? prevPic : "ALL";
+
+    const otherWastes = Array.from(wasteSet)
+      .filter(w => !CANONICAL_WASTE_OPTIONS.includes(w))
+      .sort((a, b) => a.localeCompare(b, "id"));
+    const finalWastes = [...CANONICAL_WASTE_OPTIONS, ...otherWastes];
+
+    wasteSelect.innerHTML = `<option value="">Semua Jenis Waste</option>`;
+    finalWastes.forEach(w => {
+      const opt = document.createElement("option");
+      opt.value = w;
+      opt.textContent = w;
+      wasteSelect.appendChild(opt);
+    });
+    const normalizedPrevWaste = normalizeWasteValue(prevWaste);
+    wasteSelect.value = finalWastes.includes(normalizedPrevWaste) ? normalizedPrevWaste : "";
   }
 
   function resetKsFilters() {
@@ -1149,7 +1212,7 @@
     document.getElementById("filterPicPelaksanaKs").value = "ALL";
     document.getElementById("filterStatusKs").value = "ALL";
     document.getElementById("filterWasteSelect").value = "";
-    document.getElementById("sortOrderKs").value = "NEWEST";
+    document.getElementById("sortKsOrder").value = "NEWEST";
     filterAndRenderKs();
   }
 
@@ -1193,35 +1256,35 @@
     const container = document.getElementById("ksListContainer");
     const countLabel = document.getElementById("ksFilterCount");
     const searchQuery = (document.getElementById("searchKsInput")?.value || "").toLowerCase().trim();
-    const pelaporFilter = document.getElementById("filterPelaporKs")?.value || "ALL";
-    const picFilter = document.getElementById("filterPicPelaksanaKs")?.value || "ALL";
-    const statusFilter = document.getElementById("filterStatusKs")?.value || "ALL";
-    const wasteFilter = document.getElementById("filterWasteSelect")?.value || "";
-    const sortOrder = document.getElementById("sortOrderKs")?.value || "NEWEST";
+    const selectedPelapor = document.getElementById("filterPelaporKs")?.value || "ALL";
+    const selectedPic = document.getElementById("filterPicPelaksanaKs")?.value || "ALL";
+    const selectedStatus = document.getElementById("filterStatusKs")?.value || "ALL";
+    const wasteFilter = normalizeWasteValue(document.getElementById("filterWasteSelect")?.value || "");
+    const sortOrder = document.getElementById("sortKsOrder")?.value || "NEWEST";
 
-    let filtered = allKsData.filter(item => {
-      const pelaporVal = (item.namaPelapor || "").trim();
-      const picLabel = formatKsPicLabel(item.tujukanPic);
-      const statusCat = getKsStatusCategory(item);
+    const filtered = allKsData.filter(item => {
+      const pelaporVal = String(item.namaPelapor || "").trim();
+      const picLabel = formatPicPelaksanaLabel(item.tujukanPic);
+      const statusInfo = classifyKsStatus(item);
+      const itemWaste = normalizeWasteValue(item.jenisWaste);
 
-      const matchWaste = !wasteFilter || (item.jenisWaste === wasteFilter);
-      const matchPelapor = (pelaporFilter === "ALL") || (pelaporVal === pelaporFilter);
-      const matchPic = (picFilter === "ALL") || (picLabel === picFilter);
-      const matchStatus = (statusFilter === "ALL") || (statusCat === statusFilter);
+      if (selectedPelapor !== "ALL" && pelaporVal !== selectedPelapor) return false;
+      if (selectedPic !== "ALL" && picLabel !== selectedPic) return false;
+      if (selectedStatus !== "ALL" && statusInfo.key !== selectedStatus) return false;
+      if (wasteFilter && itemWaste !== wasteFilter) return false;
+
       const matchSearch = !searchQuery ||
         (item.id && item.id.toLowerCase().includes(searchQuery)) ||
         (item.namaPelapor && item.namaPelapor.toLowerCase().includes(searchQuery)) ||
-        (item.tujukanPic && item.tujukanPic.toLowerCase().includes(searchQuery)) ||
         (item.lokasiTemuan && item.lokasiTemuan.toLowerCase().includes(searchQuery)) ||
         (item.solusi && item.solusi.toLowerCase().includes(searchQuery)) ||
-        (item.descTemuanWaste && item.descTemuanWaste.toLowerCase().includes(searchQuery));
-      return matchWaste && matchPelapor && matchPic && matchStatus && matchSearch;
+        (item.descTemuanWaste && item.descTemuanWaste.toLowerCase().includes(searchQuery)) ||
+        (picLabel && picLabel.toLowerCase().includes(searchQuery));
+      return matchSearch;
     });
 
-    filtered = sortOrder === "OLDEST" ? filtered.slice() : filtered.slice().reverse();
-
     if (countLabel) {
-      countLabel.textContent = `Menampilkan ${filtered.length} dari ${allKsData.length} data`;
+      countLabel.textContent = `Menampilkan ${filtered.length} dari ${allKsData.length} saran`;
     }
 
     if (filtered.length === 0) {
@@ -1229,8 +1292,10 @@
       return;
     }
 
+    const ordered = sortOrder === "OLDEST" ? filtered.slice() : filtered.slice().reverse();
+
     container.innerHTML = "";
-    filtered.forEach(item => {
+    ordered.forEach(item => {
       const card = document.createElement("div");
       card.className = "ks-item-card";
       card.onclick = () => openDetailModal(item);
@@ -1261,7 +1326,7 @@
       metaDiv.appendChild(dot1);
       metaDiv.appendChild(locSpan);
 
-      const cleanPic = formatKsPicLabel(item.tujukanPic);
+      const cleanPic = formatPicPelaksanaLabel(item.tujukanPic);
       if (cleanPic) {
         const dot2 = document.createElement("span");
         dot2.textContent = "•";
@@ -1271,26 +1336,10 @@
         metaDiv.appendChild(picSpan);
       }
 
+      const statusInfo = classifyKsStatus(item);
       const statusBadge = document.createElement("span");
-      statusBadge.className = "badge-status-ks";
-      const statusCat = getKsStatusCategory(item);
-
-      if (statusCat === "CLOSED") {
-        statusBadge.classList.add("status-closed");
-        statusBadge.textContent = "✅ Selesai";
-      } else if (statusCat === "PROGRESS") {
-        statusBadge.classList.add("status-progress");
-        statusBadge.textContent = "🔄 Sedang Diproses PIC";
-      } else if (statusCat === "REJECTED") {
-        statusBadge.classList.add("status-rejected");
-        statusBadge.textContent = "❌ Ditolak";
-      } else if (statusCat === "APPROVED_SH") {
-        statusBadge.classList.add("status-waiting-admin");
-        statusBadge.textContent = "🟠 Disetujui SH - On Proggres oleh PIC";
-      } else {
-        statusBadge.classList.add("status-waiting-sh");
-        statusBadge.textContent = "🟡 Menunggu Approval SectionHead";
-      }
+      statusBadge.className = `badge-status-ks ${statusInfo.cls}`;
+      statusBadge.textContent = statusInfo.text;
 
       const badgesRow = document.createElement("div");
       badgesRow.className = "ks-badges-row";
@@ -1303,7 +1352,7 @@
       const rightDiv = document.createElement("div");
       const wasteBadge = document.createElement("span");
       wasteBadge.className = "badge-waste";
-      wasteBadge.textContent = item.jenisWaste || "Waste";
+      wasteBadge.textContent = normalizeWasteValue(item.jenisWaste) || "Waste";
       rightDiv.appendChild(wasteBadge);
 
       card.appendChild(leftDiv);
@@ -1325,7 +1374,7 @@
     document.getElementById("modalKsBagian").value = item.bagian || "-";
     document.getElementById("modalKsTglDitemukan").value = item.tglDiTemukan || "-";
     document.getElementById("modalKsLokasi").value = item.lokasiTemuan || "-";
-    document.getElementById("modalKsJenisWaste").value = item.jenisWaste || "Defect / Cacat Produk";
+    document.getElementById("modalKsJenisWaste").value = normalizeWasteValue(item.jenisWaste) || "Defect / Cacat Produk";
     document.getElementById("modalKsDesc").value = item.descTemuanWaste || "-";
     document.getElementById("modalKsSolusi").value = item.solusi || "-";
 
