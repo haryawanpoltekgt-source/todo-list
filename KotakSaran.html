@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kotak Saran & Inovasi</title>
   <style>
     :root {
@@ -21,8 +21,8 @@
       --accent-orange: #f97316;
     }
 
-    * { 
-      box-sizing: border-box; 
+    * {
+      box-sizing: border-box;
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
@@ -39,6 +39,7 @@
 
     html, body {
       height: 100%;
+      min-height: 100dvh;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -53,8 +54,8 @@
     .container {
       width: 100%;
       max-width: 720px;
-      height: 100%;
-      max-height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       background: var(--bg-app);
       padding: 16px;
       display: flex;
@@ -132,10 +133,10 @@
     .alert-icon-success { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.3); }
     .alert-icon-danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
     .alert-icon-info { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border: 1px solid rgba(59, 130, 246, 0.3); }
-    
+
     .custom-alert-box h4 { margin: 0; font-size: 16px; color: #ffffff; font-weight: 700; }
     .custom-alert-box p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
-    
+
     .alert-actions {
       display: flex;
       gap: 8px;
@@ -267,6 +268,7 @@
       border-radius: 12px;
       padding: 16px;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -312,7 +314,6 @@
     }
     .btn-submit:hover { opacity: 0.9; }
 
-    /* Filter & Sort Toolbar di List View (selaras dengan Web Kerja) */
     .filter-toolbar {
       display: flex;
       flex-direction: column;
@@ -384,50 +385,49 @@
     }
     .btn-reset-filter:hover { background: rgba(139, 92, 246, 0.28); color: #ffffff; }
 
+    /* Kartu daftar full-width: judul -> chips -> metadata */
     .ks-item-card {
       background: #161b26;
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 7px;
       cursor: pointer;
       transition: all 0.2s ease;
       box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-      gap: 10px;
     }
     .ks-item-card:hover {
       background: var(--card-hover);
       border-color: var(--accent-purple);
-      transform: translateY(-2px);
-    }
-    .ks-item-left {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      overflow: hidden;
-      flex: 1;
+      transform: translateY(-1px);
     }
     .ks-title {
       font-size: 13.5px;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.3;
-    }
-    .ks-meta {
-      font-size: 11px;
-      color: var(--text-secondary);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
     }
     .ks-badges-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 3px;
+      align-items: center;
+    }
+    .ks-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      line-height: 1.35;
     }
 
     .badge-waste {
@@ -436,9 +436,12 @@
       border: 1px solid rgba(139, 92, 246, 0.3);
       padding: 3px 8px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .badge-status-ks {
@@ -492,22 +495,23 @@
       color: var(--text-main);
       width: 100%;
       max-width: 480px;
-      padding: 18px;
+      padding: 0;
       border-radius: 12px;
       border: 1px solid var(--border-color);
       box-shadow: 0 15px 35px rgba(0,0,0,0.5);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 90vh;
-      overflow-y: auto;
+      gap: 0;
+      max-height: 90dvh;
+      overflow: hidden;
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px;
+      padding: 14px 18px;
+      flex-shrink: 0;
     }
     .modal-header h3 { margin: 0; color: #ffffff; font-size: 16px; }
     .btn-close-modal {
@@ -522,6 +526,10 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
     }
     .modal-body label {
       display: flex;
@@ -609,9 +617,11 @@
       justify-content: space-between;
       align-items: center;
       border-top: 1px solid var(--border-color);
-      padding-top: 10px;
+      padding: 12px 18px;
+      background: var(--card-bg);
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .btn-delete {
       background: transparent;
@@ -874,7 +884,6 @@
         <textarea id="modalKsSolusi" rows="3" disabled></textarea>
       </label>
 
-      <!-- Status Persetujuan SectionHead -->
       <div class="approval-box">
         <div class="approval-box-title">🛡️ STATUS APPROVAL SECTIONHEAD</div>
         <div id="shApprovalListContainer"></div>
@@ -884,7 +893,6 @@
         </div>
       </div>
 
-      <!-- Bagian Admin (Superuser) -->
       <div id="adminKsSection" style="display: none; flex-direction: column; gap: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 4px;">
         <span style="font-size: 11.5px; font-weight: 700; color: var(--text-secondary);">TINDAK LANJUT & PENUGASAN PIC (ADMIN):</span>
         <label>
@@ -932,6 +940,18 @@
     "Unused Talent / Potensi Belum Tergali",
     "Inovasi / Ide Improvement"
   ];
+
+  const SHORT_WASTE_LABELS = {
+    "Defect / Cacat Produk": "Defect",
+    "Waiting / Menunggu": "Waiting",
+    "Overproduction / Produksi Berlebih": "Overproduction",
+    "Motion / Gerakan Tidak Efisien": "Motion",
+    "Transportation / Transportasi Berlebih": "Transportation",
+    "Inventory / Stok Berlebih": "Inventory",
+    "Overprocessing / Proses Berlebih": "Overprocessing",
+    "Unused Talent / Potensi Belum Tergali": "Unused Talent",
+    "Inovasi / Ide Improvement": "Inovasi"
+  };
 
   let isListView = false;
   let currentUserNama = "";
@@ -1001,7 +1021,7 @@
   function showCustomAlert(title, message, type = "warning", callback = null) {
     document.getElementById("alertTitle").textContent = title;
     document.getElementById("alertMessage").textContent = message;
-    
+
     const iconEl = document.getElementById("alertIcon");
     iconEl.className = "alert-icon-wrapper";
     if (type === "warning") {
@@ -1028,7 +1048,7 @@
   function showCustomConfirm(title, message, onConfirmCallback) {
     document.getElementById("alertTitle").textContent = title;
     document.getElementById("alertMessage").textContent = message;
-    
+
     const iconEl = document.getElementById("alertIcon");
     iconEl.className = "alert-icon-wrapper alert-icon-danger";
     iconEl.textContent = "⚠️";
@@ -1116,6 +1136,13 @@
     if (lower.includes("inovasi") || lower.includes("improvement")) return "Inovasi / Ide Improvement";
 
     return raw;
+  }
+
+  function getShortWasteLabel(canonicalWaste) {
+    const norm = normalizeWasteValue(canonicalWaste);
+    if (!norm) return "Waste";
+    if (SHORT_WASTE_LABELS[norm]) return SHORT_WASTE_LABELS[norm];
+    return norm.split("/")[0].trim();
   }
 
   function formatPicPelaksanaLabel(picVal) {
@@ -1300,63 +1327,66 @@
       card.className = "ks-item-card";
       card.onclick = () => openDetailModal(item);
 
-      const leftDiv = document.createElement("div");
-      leftDiv.className = "ks-item-left";
-
       const titleSpan = document.createElement("span");
       titleSpan.className = "ks-title";
       titleSpan.textContent = item.solusi || item.descTemuanWaste || "(Tanpa Judul/Solusi)";
-
-      const metaDiv = document.createElement("div");
-      metaDiv.className = "ks-meta";
-
-      const pelaporSpan = document.createElement("span");
-      const pelaporBold = document.createElement("b");
-      pelaporBold.textContent = item.namaPelapor || "-";
-      pelaporSpan.textContent = "Pelapor: ";
-      pelaporSpan.appendChild(pelaporBold);
-
-      const dot1 = document.createElement("span");
-      dot1.textContent = "•";
-
-      const locSpan = document.createElement("span");
-      locSpan.textContent = `📍 ${item.lokasiTemuan || "-"}`;
-
-      metaDiv.appendChild(pelaporSpan);
-      metaDiv.appendChild(dot1);
-      metaDiv.appendChild(locSpan);
-
-      const cleanPic = formatPicPelaksanaLabel(item.tujukanPic);
-      if (cleanPic) {
-        const dot2 = document.createElement("span");
-        dot2.textContent = "•";
-        const picSpan = document.createElement("span");
-        picSpan.innerHTML = `PIC: <b>${cleanPic}</b>`;
-        metaDiv.appendChild(dot2);
-        metaDiv.appendChild(picSpan);
-      }
 
       const statusInfo = classifyKsStatus(item);
       const statusBadge = document.createElement("span");
       statusBadge.className = `badge-status-ks ${statusInfo.cls}`;
       statusBadge.textContent = statusInfo.text;
 
+      const normalizedWaste = normalizeWasteValue(item.jenisWaste);
+      const wasteBadge = document.createElement("span");
+      wasteBadge.className = "badge-waste";
+      wasteBadge.textContent = getShortWasteLabel(normalizedWaste);
+      wasteBadge.title = normalizedWaste || "Waste";
+
       const badgesRow = document.createElement("div");
       badgesRow.className = "ks-badges-row";
       badgesRow.appendChild(statusBadge);
+      badgesRow.appendChild(wasteBadge);
 
-      leftDiv.appendChild(titleSpan);
-      leftDiv.appendChild(metaDiv);
-      leftDiv.appendChild(badgesRow);
+      const metaParts = [];
+      if (item.namaPelapor) {
+        const pelaporWrap = document.createElement("span");
+        pelaporWrap.appendChild(document.createTextNode("Pelapor: "));
+        const pelaporBold = document.createElement("b");
+        pelaporBold.textContent = item.namaPelapor;
+        pelaporWrap.appendChild(pelaporBold);
+        metaParts.push(pelaporWrap);
+      }
+      if (item.lokasiTemuan) {
+        const locSpan = document.createElement("span");
+        locSpan.textContent = `📍 ${item.lokasiTemuan}`;
+        metaParts.push(locSpan);
+      }
+      const cleanPic = formatPicPelaksanaLabel(item.tujukanPic);
+      if (cleanPic) {
+        const picWrap = document.createElement("span");
+        picWrap.appendChild(document.createTextNode("PIC: "));
+        const picBold = document.createElement("b");
+        picBold.textContent = cleanPic;
+        picWrap.appendChild(picBold);
+        metaParts.push(picWrap);
+      }
 
-      const rightDiv = document.createElement("div");
-      const wasteBadge = document.createElement("span");
-      wasteBadge.className = "badge-waste";
-      wasteBadge.textContent = normalizeWasteValue(item.jenisWaste) || "Waste";
-      rightDiv.appendChild(wasteBadge);
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "ks-meta";
+      metaParts.forEach((part, idx) => {
+        if (idx > 0) {
+          const dot = document.createElement("span");
+          dot.textContent = "•";
+          metaDiv.appendChild(dot);
+        }
+        metaDiv.appendChild(part);
+      });
 
-      card.appendChild(leftDiv);
-      card.appendChild(rightDiv);
+      card.appendChild(titleSpan);
+      card.appendChild(badgesRow);
+      if (metaParts.length > 0) {
+        card.appendChild(metaDiv);
+      }
       container.appendChild(card);
     });
   }
