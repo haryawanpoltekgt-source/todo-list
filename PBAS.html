@@ -218,7 +218,7 @@
     .btn-list-view:hover { background: rgba(6, 182, 212, 0.25); }
 
     .header-area {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;
@@ -258,6 +258,80 @@
     }
     .badge-tamu { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
     .badge-admin { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Filter & Sort Toolbar (selaras dengan Web Kerja) */
+    .pbas-filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #161b26;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 10px;
+      flex-shrink: 0;
+    }
+    .pbas-search-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+    .pbas-search-input::placeholder { color: #6b7280; }
+    .pbas-search-input:focus { border-color: var(--accent-cyan); }
+
+    .pbas-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .pbas-filter-grid label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      min-width: 0;
+    }
+    .pbas-filter-grid select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 11.5px;
+      outline: none;
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .pbas-filter-grid select:focus { border-color: var(--accent-cyan); }
+
+    .pbas-filter-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .btn-reset-filter {
+      background: rgba(59, 130, 246, 0.14);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset-filter:hover { background: rgba(59, 130, 246, 0.25); color: #ffffff; }
 
     .content-card {
       background: var(--card-bg);
@@ -576,7 +650,57 @@
       <button class="btn-submit" onclick="kirimPermintaan()">Kirim Permintaan Bantuan</button>
     </div>
 
-    <div class="content-card" id="listView" style="display: none; gap: 8px;">
+    <div class="content-card" id="listView" style="display: none; gap: 10px;">
+      <div class="pbas-filter-toolbar">
+        <input
+          type="text"
+          id="pbasSearchInput"
+          class="pbas-search-input"
+          placeholder="Cari ID, judul, deskripsi, pelapor, atau PIC..."
+          oninput="applyPbasFilters()"
+        >
+        <div class="pbas-filter-grid">
+          <label>
+            PIC Pelapor:
+            <select id="filterPelapor" onchange="applyPbasFilters()">
+              <option value="ALL">Semua Pelapor</option>
+            </select>
+          </label>
+          <label>
+            PIC Pelaksana:
+            <select id="filterPicPelaksana" onchange="applyPbasFilters()">
+              <option value="ALL">Semua PIC Pelaksana</option>
+            </select>
+          </label>
+          <label>
+            Status Pengerjaan:
+            <select id="filterStatusPengerjaan" onchange="applyPbasFilters()">
+              <option value="ALL">Semua Status</option>
+              <option value="PENDING">Menunggu Menanggapi</option>
+              <option value="Disetujui - Menunggu antrian">Disetujui (Antrian)</option>
+              <option value="Sedang Diproses">Sedang Diproses</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </label>
+          <label>
+            Kategori & Urutan:
+            <select id="filterKategoriSort" onchange="applyPbasFilters()">
+              <option value="ALL|NEWEST">Semua Kategori (Terbaru)</option>
+              <option value="ALL|OLDEST">Semua Kategori (Terlama)</option>
+              <option value="Hardware|NEWEST">Hardware (Terbaru)</option>
+              <option value="Software|NEWEST">Software (Terbaru)</option>
+              <option value="Jaringan|NEWEST">Jaringan (Terbaru)</option>
+              <option value="Lainnya|NEWEST">Lainnya (Terbaru)</option>
+            </select>
+          </label>
+        </div>
+        <div class="pbas-filter-meta-row">
+          <span id="pbasFilterCount">Menampilkan 0 data</span>
+          <button type="button" class="btn-reset-filter" onclick="resetPbasFilters()">Reset Filter</button>
+        </div>
+      </div>
+
       <div id="pbasListContainer" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto;">
         <div style="text-align:center; color:#9099a2; padding:20px;">Memuat data...</div>
       </div>
@@ -659,6 +783,7 @@
   let currentAdminNama = "";
   let currentAdminNip = "";
   let userListCache = [];
+  let pbasListCache = [];
 
   window.addEventListener('DOMContentLoaded', () => {
     const savedNama = localStorage.getItem("pbas_nama");
@@ -819,13 +944,129 @@
     }
   }
 
+  function formatPicLabel(picVal) {
+    if (!picVal) return "";
+    let cleanPic = String(picVal).trim();
+    if (cleanPic.includes("[") && cleanPic.includes("]")) {
+      cleanPic = cleanPic.split("[")[1].replace("]", "").trim();
+    }
+    return cleanPic;
+  }
+
+  function populatePbasFilterOptions(list) {
+    const pelaporSelect = document.getElementById("filterPelapor");
+    const picSelect = document.getElementById("filterPicPelaksana");
+    if (!pelaporSelect || !picSelect) return;
+
+    const prevPelapor = pelaporSelect.value || "ALL";
+    const prevPic = picSelect.value || "ALL";
+
+    const pelaporSet = new Set();
+    const picSet = new Set();
+
+    list.forEach(item => {
+      const pelapor = (item.nama || "").trim();
+      if (pelapor) pelaporSet.add(pelapor);
+
+      const pic = formatPicLabel(item.tujukanPic);
+      if (pic) picSet.add(pic);
+    });
+
+    const sortedPelapor = Array.from(pelaporSet).sort((a, b) => a.localeCompare(b, "id"));
+    const sortedPic = Array.from(picSet).sort((a, b) => a.localeCompare(b, "id"));
+
+    pelaporSelect.innerHTML = `<option value="ALL">Semua Pelapor</option>`;
+    sortedPelapor.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      pelaporSelect.appendChild(opt);
+    });
+    pelaporSelect.value = sortedPelapor.includes(prevPelapor) ? prevPelapor : "ALL";
+
+    picSelect.innerHTML = `<option value="ALL">Semua PIC Pelaksana</option>`;
+    sortedPic.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p;
+      opt.textContent = p;
+      picSelect.appendChild(opt);
+    });
+    picSelect.value = sortedPic.includes(prevPic) ? prevPic : "ALL";
+  }
+
+  function resetPbasFilters() {
+    document.getElementById("pbasSearchInput").value = "";
+    document.getElementById("filterPelapor").value = "ALL";
+    document.getElementById("filterPicPelaksana").value = "ALL";
+    document.getElementById("filterStatusPengerjaan").value = "ALL";
+    document.getElementById("filterKategoriSort").value = "ALL|NEWEST";
+    applyPbasFilters();
+  }
+
+  function applyPbasFilters() {
+    const container = document.getElementById("pbasListContainer");
+    const countLabel = document.getElementById("pbasFilterCount");
+
+    const keyword = (document.getElementById("pbasSearchInput")?.value || "").toLowerCase().trim();
+    const selectedPelapor = document.getElementById("filterPelapor")?.value || "ALL";
+    const selectedPic = document.getElementById("filterPicPelaksana")?.value || "ALL";
+    const selectedStatus = document.getElementById("filterStatusPengerjaan")?.value || "ALL";
+    const [selectedKategori, sortOrder] = (document.getElementById("filterKategoriSort")?.value || "ALL|NEWEST").split("|");
+
+    let filtered = pbasListCache.filter(item => {
+      const pelaporVal = (item.nama || "").trim();
+      const picLabel = formatPicLabel(item.tujukanPic);
+      const statusVal = (item.statusPengajuan || "").trim();
+      const kategoriVal = (item.kategori || "Lainnya").trim();
+
+      if (selectedPelapor !== "ALL" && pelaporVal !== selectedPelapor) return false;
+      if (selectedPic !== "ALL" && picLabel !== selectedPic) return false;
+
+      if (selectedStatus !== "ALL") {
+        if (selectedStatus === "PENDING") {
+          if (statusVal !== "") return false;
+        } else if (statusVal !== selectedStatus) {
+          return false;
+        }
+      }
+
+      if (selectedKategori !== "ALL" && kategoriVal !== selectedKategori) return false;
+
+      if (keyword) {
+        const haystack = [
+          item.id,
+          item.judul,
+          item.deskripsi,
+          item.nama,
+          item.tujukanPic,
+          picLabel,
+          item.kategori,
+          statusVal
+        ].join(" ").toLowerCase();
+        if (!haystack.includes(keyword)) return false;
+      }
+
+      return true;
+    });
+
+    filtered = sortOrder === "OLDEST" ? filtered.slice() : filtered.slice().reverse();
+
+    if (countLabel) {
+      countLabel.textContent = `Menampilkan ${filtered.length} dari ${pbasListCache.length} permintaan`;
+    }
+
+    renderPbasData(filtered, container, pbasListCache.length === 0);
+  }
+
   async function loadPbasList(forceRefresh = false) {
     const container = document.getElementById("pbasListContainer");
     const cachedPbas = localStorage.getItem("local_pbas_cache");
 
     if (cachedPbas && !forceRefresh) {
       try {
-        renderPbasData(JSON.parse(cachedPbas), container);
+        pbasListCache = JSON.parse(cachedPbas) || [];
+        populatePbasFilterOptions(pbasListCache);
+        applyPbasFilters();
       } catch (e) {
         console.error("Gagal parse cache lokal PBAS");
       }
@@ -839,9 +1080,11 @@
       const result = await response.json();
 
       const list = Array.isArray(result) ? result : [];
+      pbasListCache = list;
       localStorage.setItem("local_pbas_cache", JSON.stringify(list));
 
-      renderPbasData(list, container);
+      populatePbasFilterOptions(pbasListCache);
+      applyPbasFilters();
     } catch (err) {
       console.error(err);
       if (!cachedPbas) {
@@ -852,14 +1095,17 @@
     }
   }
 
-  function renderPbasData(list, container) {
-    if (list.length === 0) {
-      container.innerHTML = "<div style='text-align:center; color:#9099a2; padding:30px;'>Belum ada data permintaan bantuan.</div>";
+  function renderPbasData(list, container, isEmptySource = false) {
+    if (!list || list.length === 0) {
+      const msg = isEmptySource
+        ? "Belum ada data permintaan bantuan."
+        : "Tidak ada permintaan bantuan yang sesuai dengan filter.";
+      container.innerHTML = `<div style='text-align:center; color:#9099a2; padding:30px;'>${msg}</div>`;
       return;
     }
 
     container.innerHTML = "";
-    list.slice().reverse().forEach(item => {
+    list.forEach(item => {
       const card = document.createElement("div");
       card.className = "pbas-item-card";
       card.onclick = () => openDetailModal(item);
@@ -911,11 +1157,8 @@
       metaDiv.appendChild(dot1);
       metaDiv.appendChild(timeSpan);
 
-      if (item.tujukanPic) {
-        let cleanPic = item.tujukanPic;
-        if (cleanPic.includes("[") && cleanPic.includes("]")) {
-          cleanPic = cleanPic.split("[")[1].replace("]", "").trim();
-        }
+      const cleanPic = formatPicLabel(item.tujukanPic);
+      if (cleanPic) {
         const dot2 = document.createElement("span");
         dot2.textContent = "•";
         const picSpan = document.createElement("span");
