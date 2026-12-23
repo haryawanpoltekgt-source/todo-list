@@ -1021,7 +1021,7 @@
       </label>
       <label>
         % Status:
-        <select id="modalPercentSelect" onchange="handlePercentSelect('edit')">
+        <select id="modalPercentSelect" onchange="handlePercentChange('edit')">
           <option value="0%">0%</option>
           <option value="10%">10%</option>
           <option value="20%">20%</option>
@@ -1526,9 +1526,12 @@
 
     if (cachedTasks && !forceRefresh) {
       try {
-        allTasks = JSON.parse(cachedTasks);
-        updatePicOptions();
-        renderTasks();
+        const parsed = JSON.parse(cachedTasks);
+        if (Array.isArray(parsed)) {
+          allTasks = parsed;
+          updatePicOptions();
+          renderTasks();
+        }
       } catch (e) {
         console.error("Gagal parse cache lokal");
       }
@@ -1540,14 +1543,22 @@
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      const response = await fetch(API_URL, { signal: controller.signal });
+      const fetchUrl = forceRefresh
+        ? `${API_URL}${API_URL.includes("?") ? "&" : "?"}nocache=1&t=${Date.now()}`
+        : API_URL;
+
+      const response = await fetch(fetchUrl, { signal: controller.signal });
       clearTimeout(timeoutId);
 
-      if (!response.ok) throw new Error("Network response was not ok");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       
       const result = await response.json();
+
+      if (result && !Array.isArray(result) && result.status === "error") {
+        throw new Error(result.message || "Error dari server ListKerja");
+      }
+
       allTasks = Array.isArray(result) ? result : [];
-      
       localStorage.setItem("local_tasks_cache", JSON.stringify(allTasks));
 
       updatePicOptions();
@@ -1555,7 +1566,9 @@
     } catch (err) {
       console.error(err);
       if (!allTasks || allTasks.length === 0) {
-        document.getElementById("taskList").innerHTML = "<li style='padding:20px; text-align:center; color:#f87171;'>Gagal memuat tugas. Silakan klik tombol Refresh.</li>";
+        document.getElementById("taskList").innerHTML = `<li style='padding:20px; text-align:center; color:#f87171;'>Gagal memuat tugas (${err.message || "network error"}). Silakan klik tombol Refresh.</li>`;
+      } else if (forceRefresh) {
+        showCustomAlert("Gagal Refresh", `Tidak dapat memuat data terbaru dari ListKerja: ${err.message || "error"}`, "warning");
       }
     } finally {
       hideLoading();
