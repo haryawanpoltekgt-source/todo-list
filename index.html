@@ -1559,7 +1559,11 @@
       }
 
       allTasks = Array.isArray(result) ? result : [];
-      localStorage.setItem("local_tasks_cache", JSON.stringify(allTasks));
+      try {
+        localStorage.setItem("local_tasks_cache", JSON.stringify(allTasks));
+      } catch (storageErr) {
+        console.warn("localStorage penuh, melewati cache lokal:", storageErr);
+      }
 
       updatePicOptions();
       renderTasks();
