@@ -848,7 +848,7 @@
       <div class="filter-fields-group">
         <label>
           Filter PIC:
-          <select id="filterPic" onchange="renderTasks()">
+          <select id="filterPic" onchange="onFilterPicChange()">
             <option value="ALL">Semua PIC</option>
           </select>
         </label>
@@ -1060,6 +1060,29 @@
   let currentUserNip = "";
   let currentUserRole = "Member";
   let currentUserTim = "";
+  let userSelectedPicFilter = null;
+
+  function storageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+  function storageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (e) {
+      console.warn("localStorage set gagal:", e);
+    }
+  }
+  function storageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      console.warn("localStorage remove gagal:", e);
+    }
+  }
 
   function getLocalDateISO(dateObj = new Date()) {
     const y = dateObj.getFullYear();
@@ -1068,11 +1091,31 @@
     return `${y}-${m}-${d}`;
   }
 
+  async function postAction(payloadObj) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(payloadObj),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      return data;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
-    const savedNama = localStorage.getItem("pbas_nama");
-    const savedNip = localStorage.getItem("pbas_nip");
-    const savedRole = localStorage.getItem("pbas_role");
-    const savedTim = localStorage.getItem("pbas_tim");
+    const savedNama = storageGet("pbas_nama");
+    const savedNip = storageGet("pbas_nip");
+    const savedRole = storageGet("pbas_role");
+    const savedTim = storageGet("pbas_tim");
 
     if (savedNama) {
       currentUserNama = savedNama;
@@ -1088,8 +1131,8 @@
 
   function renderTopAuthButton() {
     const authArea = document.getElementById("topAuthArea");
-    const savedNama = localStorage.getItem("pbas_nama");
-    const savedRole = localStorage.getItem("pbas_role") || "";
+    const savedNama = storageGet("pbas_nama");
+    const savedRole = storageGet("pbas_role") || "";
 
     if (savedNama) {
       let htmlContent = `
@@ -1208,10 +1251,11 @@
     currentUserNip = "";
     currentUserRole = "Member";
     currentUserTim = "";
-    localStorage.removeItem("pbas_nama");
-    localStorage.removeItem("pbas_nip");
-    localStorage.removeItem("pbas_role");
-    localStorage.removeItem("pbas_tim");
+    userSelectedPicFilter = null;
+    storageRemove("pbas_nama");
+    storageRemove("pbas_nip");
+    storageRemove("pbas_role");
+    storageRemove("pbas_tim");
     document.getElementById("loggedInUserLabel").textContent = "";
     renderTopAuthButton();
     showCustomAlert("Berhasil Keluar", "Anda telah keluar dari akun.", "info");
@@ -1243,19 +1287,14 @@
   async function syncDailyAttendanceOnEnter() {
     if (!currentUserNip) return;
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          action: "absenHarianKerja",
-          nip: currentUserNip,
-          nama: currentUserNama,
-          role: currentUserRole
-        })
+      const res = await postAction({
+        action: "absenHarianKerja",
+        nip: currentUserNip,
+        nama: currentUserNama,
+        role: currentUserRole
       });
-      const res = await response.json();
       if (res && res.recorded) {
-        localStorage.removeItem("local_absensi_cache");
+        storageRemove("local_absensi_cache");
       }
     } catch (err) {
       console.error("Gagal sinkronisasi absensi harian:", err);
@@ -1263,7 +1302,7 @@
   }
 
   async function handleWebKerjaClick() {
-    const savedNama = localStorage.getItem("pbas_nama");
+    const savedNama = storageGet("pbas_nama");
     if (!savedNama) {
       showCustomAlert("Belum Login", "Anda belum login. Silakan login terlebih dahulu untuk mengakses Web Kerja - Asset & System.", "warning", () => {
         window.location.href = "login.html";
@@ -1272,9 +1311,10 @@
     }
 
     currentUserNama = savedNama;
-    currentUserNip = localStorage.getItem("pbas_nip");
-    currentUserRole = localStorage.getItem("pbas_role") || "Member";
-    currentUserTim = localStorage.getItem("pbas_tim") || "";
+    currentUserNip = storageGet("pbas_nip");
+    currentUserRole = storageGet("pbas_role") || "Member";
+    currentUserTim = storageGet("pbas_tim") || "";
+    userSelectedPicFilter = null;
     document.getElementById("loggedInUserLabel").textContent = `👤 ${currentUserNama} (${currentUserRole}) - ${currentUserNip}`;
 
     const isSuperUser = currentUserRole.toLowerCase() === "superuser";
@@ -1295,6 +1335,7 @@
   async function checkAndShowTodayRutinitasPopup() {
     try {
       const response = await fetch(`${API_URL}?action=getRutinitas`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
       const rutinitasList = Array.isArray(result) ? result : [];
 
@@ -1332,16 +1373,16 @@
             const kolEVal = String(s.tanggalSpesifik || s.tanggal || s.ingatkanDiTanggal || "").trim();
             
             if (kolEVal && !kolEVal.toLowerCase().includes("tidak bisa dipilih")) {
-              let cleanVal = kolEVal.replace("T", " ");
-              let parts = cleanVal.split(" ");
+              const cleanVal = kolEVal.replace("T", " ");
+              const parts = cleanVal.split(" ");
               if (parts.length >= 2) {
-                let dateParts = parts[0].split("-");
-                let timePart = parts[1].substring(0, 5);
+                const dateParts = parts[0].split("-");
+                const timePart = parts[1].substring(0, 5);
                 
                 if (dateParts.length === 3) {
-                  let yy = dateParts[0].substring(2);
-                  let mm = dateParts[1];
-                  let dd = dateParts[2];
+                  const yy = dateParts[0].substring(2);
+                  const mm = dateParts[1];
+                  const dd = dateParts[2];
                   timeInfo = ` <small style="color:var(--accent-cyan);">(${dd}/${mm}/${yy} ${timePart})</small>`;
                 }
               } else if (cleanVal.length >= 5) {
@@ -1354,7 +1395,7 @@
           msgHtml += `</ul>`;
           showCustomAlert(`⚡ Jadwal Hari Ini (${todayName})`, msgHtml, "info");
         } else {
-          let msgHtml = `Hai <b>${currentUserNama}</b>, kamu belum membuat pengingat apapun di rutinitas.<br><br><b>Buatlah pengingat!</b>`;
+          const msgHtml = `Hai <b>${currentUserNama}</b>, kamu belum membuat pengingat apapun di rutinitas.<br><br><b>Buatlah pengingat!</b>`;
           showCustomAlert(`⚡ Jadwal Hari Ini (${todayName})`, msgHtml, "warning");
         }
       }, 400);
@@ -1375,6 +1416,7 @@
     showLoading("Memuat data absensi...");
     try {
       const response = await fetch(`${API_URL}?action=getAbsensi`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
       window.absensiCache = Array.isArray(result) ? result : [];
       renderAbsensiList();
@@ -1522,7 +1564,7 @@
   }
 
   async function loadTasks(forceRefresh = false) {
-    const cachedTasks = localStorage.getItem("local_tasks_cache");
+    const cachedTasks = storageGet("local_tasks_cache");
 
     if (cachedTasks && !forceRefresh) {
       try {
@@ -1541,7 +1583,7 @@
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       const fetchUrl = forceRefresh
         ? `${API_URL}${API_URL.includes("?") ? "&" : "?"}nocache=1&t=${Date.now()}`
@@ -1559,11 +1601,7 @@
       }
 
       allTasks = Array.isArray(result) ? result : [];
-      try {
-        localStorage.setItem("local_tasks_cache", JSON.stringify(allTasks));
-      } catch (storageErr) {
-        console.warn("localStorage penuh, melewati cache lokal:", storageErr);
-      }
+      storageSet("local_tasks_cache", JSON.stringify(allTasks));
 
       updatePicOptions();
       renderTasks();
@@ -1577,6 +1615,11 @@
     } finally {
       hideLoading();
     }
+  }
+
+  function onFilterPicChange() {
+    userSelectedPicFilter = document.getElementById("filterPic").value;
+    renderTasks();
   }
 
   function updatePicOptions() {
@@ -1601,7 +1644,9 @@
       }
     });
 
-    if (matchedUserPic) {
+    if (userSelectedPicFilter !== null && (userSelectedPicFilter === "ALL" || pics.includes(userSelectedPicFilter))) {
+      filterPicSelect.value = userSelectedPicFilter;
+    } else if (matchedUserPic) {
       filterPicSelect.value = matchedUserPic;
     } else {
       filterPicSelect.value = "ALL";
@@ -1868,27 +1913,40 @@
 
     showLoading("Menyimpan perubahan...");
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          action: "update",
-          nip: currentUserNip, 
-          id: id,
-          task: task,
-          pic: pic,
-          updateDo: updateDo,
-          status: status,
-          percentStatus: percentStatus,
-          updateAction: updateAction
-        })
+      const res = await postAction({
+        action: "update",
+        nip: currentUserNip, 
+        id: id,
+        task: task,
+        pic: pic,
+        updateDo: updateDo,
+        status: status,
+        percentStatus: percentStatus,
+        updateAction: updateAction
       });
+
+      if (res && res.status === "locked") {
+        showCustomAlert("Terkunci", res.message || "Tugas sudah Closed dan tidak dapat diubah.", "warning");
+        return;
+      }
+      if (res && res.status === "unauthorized") {
+        showCustomAlert("Akses Ditolak", res.message || "Anda tidak berhak mengubah tugas ini.", "warning");
+        return;
+      }
+      if (res && res.status === "not_found") {
+        showCustomAlert("Tidak Ditemukan", "Data tugas tidak ditemukan di database.", "warning");
+        return;
+      }
+      if (!res || res.status === "error") {
+        throw new Error((res && res.message) || "Gagal menyimpan perubahan.");
+      }
+
       closeModal();
       showCustomAlert("Berhasil", "Tugas berhasil diperbarui.", "success");
       loadTasks(true); 
     } catch (err) {
       console.error(err);
-      showCustomAlert("Kesalahan", "Gagal menyimpan perubahan. Silakan coba lagi.", "warning");
+      showCustomAlert("Kesalahan", `Gagal menyimpan perubahan: ${err.message || "Silakan coba lagi."}`, "warning");
     } finally {
       hideLoading();
     }
@@ -1909,20 +1967,20 @@
 
     showLoading("Menyimpan tugas baru...");
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          action: "add",
-          nip: currentUserNip,
-          task: taskText,
-          pic: currentUserNama || "-",
-          updateDo: updateDoInput.value.trim(),
-          status: statusInput.value,
-          percentStatus: percentInput.value,
-          updateAction: updateActionInput.value.trim()
-        })
+      const res = await postAction({
+        action: "add",
+        nip: currentUserNip,
+        task: taskText,
+        pic: currentUserNama || "-",
+        updateDo: updateDoInput.value.trim(),
+        status: statusInput.value,
+        percentStatus: percentInput.value,
+        updateAction: updateActionInput.value.trim()
       });
+
+      if (!res || res.status !== "success") {
+        throw new Error((res && res.message) || "Gagal menambahkan tugas.");
+      }
 
       taskInput.value = "";
       updateDoInput.value = "";
@@ -1935,7 +1993,7 @@
       loadTasks(true); 
     } catch (err) {
       console.error(err);
-      showCustomAlert("Kesalahan", "Gagal menambahkan tugas. Silakan coba lagi.", "warning");
+      showCustomAlert("Kesalahan", `Gagal menambahkan tugas: ${err.message || "Silakan coba lagi."}`, "warning");
     } finally {
       hideLoading();
     }
@@ -1949,17 +2007,26 @@
     const id = document.getElementById("modalTaskId").value;
     showLoading("Menghapus tugas...");
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ action: "delete", nip: currentUserNip, id: id })
-      });
+      const res = await postAction({ action: "delete", nip: currentUserNip, id: id });
+
+      if (res && res.status === "unauthorized") {
+        showCustomAlert("Akses Ditolak", res.message || "Anda tidak berhak menghapus tugas ini.", "warning");
+        return;
+      }
+      if (res && res.status === "not_found") {
+        showCustomAlert("Tidak Ditemukan", "Tugas tidak ditemukan di database.", "warning");
+        return;
+      }
+      if (!res || res.status !== "success") {
+        throw new Error((res && res.message) || "Gagal menghapus tugas.");
+      }
+
       closeModal();
       showCustomAlert("Berhasil", "Tugas berhasil dihapus.", "success");
       loadTasks(true); 
     } catch (err) {
       console.error(err);
-      showCustomAlert("Kesalahan", "Gagal menghapus tugas dari database.", "warning");
+      showCustomAlert("Kesalahan", `Gagal menghapus tugas dari database: ${err.message || ""}`, "warning");
     } finally {
       hideLoading();
     }
@@ -1972,3 +2039,4 @@
 
 </body>
 </html>
+```[cite: 3]
